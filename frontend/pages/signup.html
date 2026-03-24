@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign up - Little Heroes</title>
+    <link rel="stylesheet" href="../styles/main.css" />
+    <link rel="stylesheet" href="../styles/auth.css" />
+  </head>
+  <body class="background-pink">
+    <header class="tabs-banner">
+      <nav class="navigation">
+        <a href="home.html" class="tab-link">Home</a>
+        <a href="talk.html" class="tab-link">Talk <span class="icon">🎤</span></a>
+        <a href="reading-biography.html" class="tab-link">Reading Biography <span class="icon">📖</span></a>
+        <a href="plan.html" class="tab-link">Plan</a>
+        <a href="our-vision.html" class="tab-link">Our vision</a>
+        <a href="login.html" class="tab-link">Log in</a>
+        <div class="logo-icon">
+          <img src="../images/corner_icon.png" alt="Little Heroes" />
+        </div>
+      </nav>
+    </header>
+
+    <main class="auth-page">
+      <div class="auth-card">
+        <h1 class="text-content-darkblue">Sign up</h1>
+        <p class="subtitle">Create an account. Use at least 8 characters for your password.</p>
+        <p id="auth-error" class="auth-error" aria-live="polite"></p>
+        <form id="signup-form" class="auth-form" action="#" method="post">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
+          <label for="confirm">Confirm password</label>
+          <input type="password" id="confirm" name="confirm" required minlength="8" autocomplete="new-password" placeholder="••••••••" />
+          <button type="submit" id="submit-btn">Sign up</button>
+        </form>
+        <p class="auth-link">Already have an account? <a href="login.html">Log in</a></p>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const form = document.getElementById("signup-form");
+        const errorEl = document.getElementById("auth-error");
+        const submitBtn = document.getElementById("submit-btn");
+
+        function setError(msg) {
+          errorEl.textContent = msg || "";
+        }
+
+        function getApiBase() {
+          const host = window.location.hostname;
+          if (host === "localhost" || host === "127.0.0.1") return "http://localhost:3001";
+          return window.location.origin;
+        }
+
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          setError("");
+          const password = document.getElementById("password").value;
+          const confirm = document.getElementById("confirm").value;
+          if (password !== confirm) {
+            setError("Passwords do not match.");
+            return;
+          }
+          if (password.length < 8) {
+            setError("Password must be at least 8 characters.");
+            return;
+          }
+          submitBtn.disabled = true;
+          const email = document.getElementById("email").value.trim();
+          try {
+            const res = await fetch(getApiBase() + "/api/signup", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({ email, password }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.success) {
+              window.location.href = "home.html";
+              return;
+            }
+            setError(data.error || "Sign up failed. Please try again.");
+          } catch (err) {
+            setError("Network error. Please try again.");
+          } finally {
+            submitBtn.disabled = false;
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

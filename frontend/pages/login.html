@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log in - Little Heroes</title>
+    <link rel="stylesheet" href="../styles/main.css" />
+    <link rel="stylesheet" href="../styles/auth.css" />
+  </head>
+  <body class="background-pink">
+    <header class="tabs-banner">
+      <nav class="navigation">
+        <a href="home.html" class="tab-link">Home</a>
+        <a href="talk.html" class="tab-link">Talk <span class="icon">🎤</span></a>
+        <a href="reading-biography.html" class="tab-link">Reading Biography <span class="icon">📖</span></a>
+        <a href="plan.html" class="tab-link">Plan</a>
+        <a href="our-vision.html" class="tab-link">Our vision</a>
+        <a href="login.html" class="tab-link active">Log in</a>
+        <div class="logo-icon">
+          <img src="../images/corner_icon.png" alt="Little Heroes" />
+        </div>
+      </nav>
+    </header>
+
+    <main class="auth-page">
+      <div class="auth-card">
+        <h1 class="text-title3 text-content-darkblue">Log in</h1>
+        <p class="subtitle text-content1">Welcome back. Enter your email and password.</p>
+        <p id="auth-error" class="auth-error" aria-live="polite"></p>
+        <form id="login-form" class="auth-form" action="#" method="post">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+          <button type="submit" id="submit-btn">Log in</button>
+        </form>
+        <p class="auth-link">Don’t have an account? <a href="signup.html">Sign up</a></p>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const form = document.getElementById("login-form");
+        const errorEl = document.getElementById("auth-error");
+        const submitBtn = document.getElementById("submit-btn");
+
+        function setError(msg) {
+          errorEl.textContent = msg || "";
+        }
+
+        function getApiBase() {
+          const host = window.location.hostname;
+          if (host === "localhost" || host === "127.0.0.1") return "http://localhost:3001";
+          return window.location.origin;
+        }
+
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          setError("");
+          submitBtn.disabled = true;
+          const email = document.getElementById("email").value.trim();
+          const password = document.getElementById("password").value;
+          try {
+            const res = await fetch(getApiBase() + "/api/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({ email, password }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.success) {
+              window.location.href = "home.html";
+              return;
+            }
+            setError(data.error || "Log in failed. Please try again.");
+          } catch (err) {
+            setError("Network error. Please try again.");
+          } finally {
+            submitBtn.disabled = false;
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

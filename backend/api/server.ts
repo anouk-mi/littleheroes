@@ -9,6 +9,7 @@ const url = require("url"); // Node URL module.
 
 const { loadEnv } = require(path.join(process.cwd(), "backend", "utils", "env")); // Load .env for local dev.
 const { handleChatRequest } = require(path.join(process.cwd(), "backend", "api", "chat_handler")); // Chat handler.
+const { handleSignup, handleLogin, handleMe } = require(path.join(process.cwd(), "backend", "api", "auth_handler")); // Auth handler.
 
 loadEnv(); // Populate process.env before handling requests.
 
@@ -88,11 +89,17 @@ function serveStaticFile(req: any, res: any): void { // Serve static files from 
 const server = http.createServer(async (req: any, res: any) => { // Create HTTP server.
   const parsedUrl = url.parse(req.url || "/"); // Parse URL.
   
-  // Route API requests to chat handler
-  if (parsedUrl.pathname === "/api/chat") { // If API endpoint.
-    await handleChatRequest(req, res); // Handle chat request.
-  } else { // Otherwise.
-    serveStaticFile(req, res); // Serve static file.
+  // Route API requests
+  if (parsedUrl.pathname === "/api/chat") {
+    await handleChatRequest(req, res);
+  } else if (parsedUrl.pathname === "/api/signup") {
+    await handleSignup(req, res);
+  } else if (parsedUrl.pathname === "/api/login") {
+    await handleLogin(req, res);
+  } else if (parsedUrl.pathname === "/api/me") {
+    await handleMe(req, res);
+  } else {
+    serveStaticFile(req, res);
   }
 }); 
 
